@@ -1,0 +1,43 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800;900&family=Sarabun:wght@400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Outfit", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-thai: "Sarabun", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-zen-cream: #FDFCF8;
+  --color-zen-slate: #4A4A4A;
+  --color-zen-green: #A3B18A;
+  --color-zen-green-dark: #588157;
+  --color-zen-earth: #D4A373;
+}
+
+@layer base {
+  body {
+    @apply bg-zen-cream text-zen-slate font-sans antialiased;
+  }
+}
+
+.zen-input {
+  @apply w-full bg-white border border-slate-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-zen-green/50 transition-all;
+}
+
+.zen-button {
+  @apply bg-zen-slate text-white px-6 py-3 rounded-xl font-medium hover:bg-slate-800 transition-all active:scale-95 disabled:opacity-50 disabled:active:scale-100;
+}
+
+.zen-button-primary {
+  @apply bg-zen-green hover:bg-zen-green-dark;
+}
+
+.zen-card {
+  @apply bg-white rounded-3xl p-8 shadow-sm border border-slate-100;
+}
+
+.classroom-bg {
+  background-color: #FDFCF8;
+  background-image: 
+    linear-gradient(rgba(163, 177, 138, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(163, 177, 138, 0.05) 1px, transparent 1px);
+  background-size: 40px 40px;
+}

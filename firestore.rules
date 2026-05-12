@@ -1,0 +1,77 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdmin() { 
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin') ||
+        (request.auth.token.email == 'peeraya.k@bu.ac.th')
+      );
+    }
+
+    function isValidUser(data) {
+      return data.email is string && data.email.size() <= 256
+          && data.phoneNumber is string && data.phoneNumber.size() <= 32
+          && data.role in ['user', 'admin']
+          && data.createdAt is timestamp
+          && data.updatedAt is timestamp
+          && (data.get('selectedValues', []) is list)
+          && (data.get('rankedValues', []) is list)
+          && (data.get('isFinalized', false) is bool)
+          && (data.get('progress', null) == null || data.progress is map);
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isSignedIn();
+      
+      allow create: if (
+        isOwner(userId)
+        && isValidId(userId)
+        && isValidUser(incoming())
+        && incoming().role == 'user'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && incoming().keys().hasAll(['email', 'phoneNumber', 'role', 'createdAt', 'updatedAt'])
+      );
+
+      allow update: if (
+        isOwner(userId)
+        && isValidUser(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().role == existing().role
+        && (incoming().email == existing().email)
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'email', 'phoneNumber', 'role', 'updatedAt', 'selectedValues', 'rankedValues', 'isFinalized', 'progress'
+          ])
+        )
+      );
+    }
+  }
+}

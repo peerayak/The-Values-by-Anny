@@ -1,0 +1,66 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Store user account details and application roles.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "User's primary contact email."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "User's contact phone number."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "admin"],
+          "description": "Permissions role of the user."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of profile creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of last profile update."
+        },
+        "selectedValues": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "List of up to 5 selected core values."
+        },
+        "rankedValues": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Ordered list of selected core values."
+        },
+        "isFinalized": {
+          "type": "boolean",
+          "description": "Whether the user has confirmed their final ranking."
+        },
+        "progress": {
+          "type": "object",
+          "properties": {
+            "currentStep": { "type": "number" },
+            "selectedValues": { "type": "array", "items": { "type": "string" } },
+            "rankedValues": { "type": "array", "items": { "type": "string" } },
+            "updatedAt": { "type": "string" }
+          },
+          "description": "Information about the user's current progress in the workflow."
+        }
+      },
+      "required": ["email", "phoneNumber", "role", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "User",
+      "description": "Collection of user profile documents indexed by user ID."
+    }
+  }
+}
